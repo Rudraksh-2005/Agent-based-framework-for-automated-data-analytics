@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="index.css?v=20261203" />
+  <link rel="stylesheet" href="index.css?v=20261205m" />
 </head>
 <body>
   <div class="app-shell">
@@ -45,8 +45,22 @@
       </div>
     </header>
 
+    <!-- Mobile / Tablet Panel Switcher (shown on <= 1024px) -->
+    <nav class="mobile-panel-nav" aria-label="Switch panel">
+      <button type="button" class="mobile-panel-btn" data-mobile-panel="left">
+        <span>Roadmap</span>
+        <span class="pill tabular" id="mobileStageCountPill">0</span>
+      </button>
+      <button type="button" class="mobile-panel-btn active" data-mobile-panel="center">
+        <span>Workspace</span>
+      </button>
+      <button type="button" class="mobile-panel-btn" data-mobile-panel="right">
+        <span>Assistant</span>
+      </button>
+    </nav>
+
     <!-- 3-Panel Studio Grid -->
-    <main id="labView" class="lab-grid">
+    <main id="labView" class="lab-grid" data-mobile-panel="center">
       <!-- LEFT PANEL: Adaptive Analytical Workflow -->
       <aside class="panel panel-left" aria-label="Workflow Steps">
         <div class="panel-head">
@@ -234,7 +248,7 @@
     </main>
   </div>
 
-  <script src="config.js?v=20261205"></script>
-  <script src="app.js?v=20261205"></script>
+  <script src="config.js?v=20261205m"></script>
+  <script src="app.js?v=20261205m"></script>
 </body>
 </html>

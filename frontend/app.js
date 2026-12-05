@@ -7,9 +7,19 @@ const state = {
   versions: [],
   activeStageId: "dataset_upload",
   activeSubtab: "configure",
+  activeMobilePanel: "center",
   stagePayload: null,
   charts: [],
 };
+
+function setMobilePanel(panel) {
+  state.activeMobilePanel = panel;
+  const lab = $("labView");
+  if (lab) lab.dataset.mobilePanel = panel;
+  document.querySelectorAll(".mobile-panel-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.mobilePanel === panel);
+  });
+}
 
 const $ = (id) => document.getElementById(id);
 
@@ -261,6 +271,8 @@ function renderWorkflowNav() {
   $("workflowTaskMeta").textContent =
     taskNice + (ws.target_column ? ` · Target: ${ws.target_column}` : "");
   $("stageCountPill").textContent = `${wf.length} steps`;
+  const mobilePill = $("mobileStageCountPill");
+  if (mobilePill) mobilePill.textContent = String(wf.length);
 
   const hitl = ws.pending_hitl;
   const hitlBox = $("hitlBanner");
@@ -304,6 +316,9 @@ function renderWorkflowNav() {
 
 async function navigateToStage(stageId, presetConfig = null, preferredSubtab = null) {
   state.activeStageId = stageId;
+  if (window.innerWidth <= 1024) {
+    setMobilePanel("center");
+  }
   renderWorkflowNav();
   renderTopControls();
   await inspectActiveStage(preferredSubtab || (presetConfig ? "configure" : null));
@@ -1216,6 +1231,10 @@ function renderChatMessages(msgs) {
 // ── Event Listeners ──────────────────────────────────────────────
 
 window.addEventListener("DOMContentLoaded", async () => {
+  document.querySelectorAll(".mobile-panel-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setMobilePanel(btn.dataset.mobilePanel));
+  });
+
   document.querySelectorAll(".subtab-btn").forEach((btn) => {
     btn.addEventListener("click", () => setSubtab(btn.dataset.subtab));
   });
