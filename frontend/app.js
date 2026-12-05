@@ -44,8 +44,14 @@ function getApiBaseUrl() {
       return fromQuery;
     }
   } catch {}
+  const host = window.location.hostname;
+  if (host === "localhost" || host === "127.0.0.1") {
+    return "";
+  }
   const fromConfig = normalizeApiBase(window.AUTOANALYTICS_CONFIG?.API_BASE_URL);
-  if (fromConfig) return fromConfig;
+  if (fromConfig) {
+    return window.location.origin === fromConfig ? "" : fromConfig;
+  }
   try {
     return normalizeApiBase(localStorage.getItem("autoanalytics_api_base"));
   } catch {

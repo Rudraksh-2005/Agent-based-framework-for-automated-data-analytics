@@ -1,6 +1,5 @@
-// Set API_BASE_URL to your deployed Render backend URL (no trailing slash), e.g.:
-//   API_BASE_URL: "https://autoanalytics-api.onrender.com"
-// Leave empty ("") when running locally or serving the frontend directly from FastAPI.
+// Deployed Render backend URL (no trailing slash).
+// Automatically bypassed for same-origin localhost development.
 window.AUTOANALYTICS_CONFIG = {
-  API_BASE_URL: "",
+  API_BASE_URL: "https://agent-based-framework-for-automated-data.onrender.com",
 };
