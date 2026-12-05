@@ -9,7 +9,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from backend.config import DATABASE_PATH
+from backend.config import CORS_ORIGINS, DATABASE_PATH
 from backend.database.database import execute_sql, get_schema, load_dataframe_to_table
 from backend.graph import get_chat_graph, get_pipeline, get_research_pipeline
 from backend.llm import get_usage_snapshot, reset_usage_tracker
@@ -85,10 +85,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+_allow_all_origins = "*" in CORS_ORIGINS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["*"] if _allow_all_origins else CORS_ORIGINS,
+    allow_credentials=not _allow_all_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -609,7 +610,7 @@ app.include_router(platform_router)
 @app.middleware("http")
 async def _no_cache_frontend_assets(request, call_next):
     response = await call_next(request)
-    if request.url.path in ("/", "/index.html", "/index.css", "/app.js"):
+    if request.url.path in ("/", "/index.html", "/index.css", "/app.js", "/config.js"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
         response.headers["Pragma"] = "no-cache"
     return response

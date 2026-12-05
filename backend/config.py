@@ -11,5 +11,10 @@ GROQ_FALLBACK_MODELS = [
     if m.strip()
 ]
 DATABASE_PATH = os.getenv("DATABASE_PATH", "data/analytics.db")
+CORS_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", "*").split(",")
+    if origin.strip()
+]
 LLM_TIMEOUT_SEC = float(os.getenv("LLM_TIMEOUT_SEC", "60"))
 SANDBOX_TIMEOUT_SEC = float(os.getenv("SANDBOX_TIMEOUT_SEC", "20"))

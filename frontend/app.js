@@ -31,9 +31,34 @@ const CHART_PALETTE = {
   legend: "#222629",
 };
 
+function normalizeApiBase(raw) {
+  return String(raw || "").trim().replace(/\/+$/, "");
+}
+
+function getApiBaseUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = normalizeApiBase(params.get("api"));
+    if (fromQuery && /^https?:\/\//i.test(fromQuery)) {
+      localStorage.setItem("autoanalytics_api_base", fromQuery);
+      return fromQuery;
+    }
+  } catch {}
+  const fromConfig = normalizeApiBase(window.AUTOANALYTICS_CONFIG?.API_BASE_URL);
+  if (fromConfig) return fromConfig;
+  try {
+    return normalizeApiBase(localStorage.getItem("autoanalytics_api_base"));
+  } catch {
+    return "";
+  }
+}
+
 async function api(url, opts = {}) {
-  const res = await fetch(url, opts);
+  const base = getApiBaseUrl();
+  const targetUrl = url.startsWith("/") && base ? `${base}${url}` : url;
+  const res = await fetch(targetUrl, opts);
   const text = await res.text();
+  const contentType = (res.headers.get("content-type") || "").toLowerCase();
   let data = {};
   try {
     data = text ? JSON.parse(text) : {};
@@ -43,7 +68,51 @@ async function api(url, opts = {}) {
   if (!res.ok) {
     throw new Error(data.detail || data.error || `HTTP ${res.status}`);
   }
+  if (url.startsWith("/api/") && contentType.includes("text/html")) {
+    throw new Error("Received HTML instead of API JSON. Set your Render backend URL in frontend/config.js or below.");
+  }
   return data;
+}
+
+function showBackendConnectCard(err) {
+  const currentBase = getApiBaseUrl();
+  const list = $("workflowList");
+  if (list) {
+    list.innerHTML = `<div class="empty-note">Backend not connected yet.<br/><span class="muted">${escapeHtml(err?.message || "Connection failed")}</span></div>`;
+  }
+  const form = $("secConfigForm");
+  if (form) {
+    form.innerHTML = `
+      <div class="field">
+        <label for="apiBaseInput">Backend API URL (Render)</label>
+        <input id="apiBaseInput" type="url" placeholder="https://autoanalytics-api.onrender.com" value="${escapeHtml(currentBase)}" />
+        <div class="muted" style="margin-top:4px;">${escapeHtml(err?.message || "Unable to reach backend.")} Note: Render free tier can take ~30-50s to wake up.</div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button type="button" id="saveApiBaseBtn" class="btn btn-primary btn-sm">Save &amp; Retry</button>
+        <button type="button" id="clearApiBaseBtn" class="btn btn-sm">Use Same Origin</button>
+      </div>`;
+    $("saveApiBaseBtn")?.addEventListener("click", async () => {
+      const val = normalizeApiBase($("apiBaseInput")?.value);
+      try {
+        if (val) localStorage.setItem("autoanalytics_api_base", val);
+        else localStorage.removeItem("autoanalytics_api_base");
+      } catch {}
+      try {
+        await initWorkspaces();
+      } catch (retryErr) {
+        showBackendConnectCard(retryErr);
+      }
+    });
+    $("clearApiBaseBtn")?.addEventListener("click", async () => {
+      try { localStorage.removeItem("autoanalytics_api_base"); } catch {}
+      try {
+        await initWorkspaces();
+      } catch (retryErr) {
+        showBackendConnectCard(retryErr);
+      }
+    });
+  }
 }
 
 function escapeHtml(str) {
@@ -1301,5 +1370,9 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  await initWorkspaces();
+  try {
+    await initWorkspaces();
+  } catch (err) {
+    showBackendConnectCard(err);
+  }
 });
